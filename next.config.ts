@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // Opening the site goes straight to the order list.
+  redirects() {
+    return [{ source: "/", destination: "/ops", permanent: false }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
