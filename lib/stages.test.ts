@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hold, holdReasonText, moveTo, STAGES, unhold } from "./stages";
+import { advance, hold, holdReasonText, moveTo, STAGES, unhold } from "./stages";
 import type { Stage, StageState } from "./stages";
 
 function at(stage: Stage): StageState {
@@ -79,5 +79,23 @@ describe("a hold imported without a reason", () => {
 
   test("can still be taken off hold", () => {
     expect(unhold(imported)).toEqual({ ok: true, state: at("SUBMITTED") });
+  });
+});
+
+describe("advance", () => {
+  test("moves one step when the expected stage matches", () => {
+    expect(advance(at("RECEIVED"), "RECEIVED")).toEqual({
+      ok: true,
+      state: at("DOCS_CHECKED"),
+    });
+  });
+
+  test("refuses when the order has already moved on", () => {
+    expect(advance(at("DOCS_CHECKED"), "RECEIVED").ok).toBe(false);
+  });
+
+  test("refuses delivered and on-hold orders", () => {
+    expect(advance(at("DELIVERED"), "DELIVERED").ok).toBe(false);
+    expect(advance(held, "ON_HOLD").ok).toBe(false);
   });
 });

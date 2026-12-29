@@ -5,7 +5,8 @@ I am a beginner. Explain simply, make small changes, and ask before adding libra
 Stack: Next.js, TypeScript, Prisma, SQLite, Vitest. Check current docs for setup, do not rely on memory.
 
 ## Rules
-- Today is 2027-01-11, defined in ONE file only. Never use the system date for business rules.
+- Today is 2027-01-11, defined in ONE file only. Use it for business rules and stageSince. Never use the system date for those.
+- History is the one exception: changedAt stores the real date and time (UTC) of each change.
 - Dates are YYYY-MM-DD strings; do date maths in UTC (I am in IST, avoid timezone shifts).
 - Working days are Monday to Friday. Ignore holidays. Day 1 is the first working day after receivedOn.
 - Targets: POLICE_CERT 10, APOSTILLE 7, FINGERPRINT 3.

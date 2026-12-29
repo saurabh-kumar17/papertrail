@@ -32,7 +32,7 @@ enum OrderStage {
   ON_HOLD
 }
 
-// All dates are "YYYY-MM-DD" strings, so a timezone can never shift them.
+// All dates on an order are "YYYY-MM-DD" strings, so a timezone can never shift them.
 model Order {
   id           Int            @id @default(autoincrement())
   reference    String         @unique
@@ -50,11 +50,11 @@ model Order {
 
 // One row per change: what, when, who.
 model HistoryEntry {
-  id        Int    @id @default(autoincrement())
-  order     Order  @relation(fields: [orderId], references: [id])
+  id        Int      @id @default(autoincrement())
+  order     Order    @relation(fields: [orderId], references: [id])
   orderId   Int
   what      String
-  changedOn String
+  changedAt DateTime @default(now()) // the real date and time, in UTC
   changedBy String
 
   @@index([orderId])

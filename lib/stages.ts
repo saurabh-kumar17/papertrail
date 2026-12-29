@@ -40,6 +40,23 @@ export function moveTo(current: StageState, target: Stage): MoveResult {
   return { ok: true, state: { stage: target, heldFrom: null, holdReason: null } };
 }
 
+/**
+ * Moves one step forward, but only if the order is still at the stage the
+ * sender last saw. This stops a double click from moving it two steps.
+ */
+export function advance(current: StageState, expectedStage: string): MoveResult {
+  if (current.stage !== expectedStage) {
+    return refuse(
+      `Order is at ${current.stage}, not ${expectedStage}. Refresh and try again.`,
+    );
+  }
+  const next = nextStage(current.stage);
+  if (next === null) {
+    return refuse(`An order at ${current.stage} cannot move forward.`);
+  }
+  return moveTo(current, next);
+}
+
 export function hold(current: StageState, reason: string): MoveResult {
   if (current.stage === "DELIVERED") {
     return refuse("A delivered order cannot be put on hold.");

@@ -1,7 +1,3 @@
-import { execSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import rawOrders from "../data/orders.json";
 import type { PrismaClient } from "../generated/prisma/client";
@@ -9,26 +5,23 @@ import { possibleDuplicates } from "../lib/duplicates";
 import type { ImportedOrder } from "../lib/import-order";
 import { createDb } from "./client";
 import { seedOrders } from "./seed-orders";
+import { createTestDatabase } from "./test-database";
 
 const orders = rawOrders as ImportedOrder[];
-let folder: string;
+let testDatabase: ReturnType<typeof createTestDatabase>;
 let db: PrismaClient;
 
-// Build a real, temporary database using the real migrations.
+const testStarted = Date.now();
+
 beforeAll(async () => {
-  folder = mkdtempSync(join(tmpdir(), "papertrail-"));
-  const url = `file:${join(folder, "test.db")}`;
-  execSync("npx --no-install prisma migrate deploy", {
-    env: { ...process.env, PAPERTRAIL_DATABASE_URL: url },
-    stdio: "pipe",
-  });
-  db = createDb(url);
+  testDatabase = createTestDatabase();
+  db = createDb(testDatabase.url);
   await seedOrders(db, orders);
 }, 60_000);
 
 afterAll(async () => {
   await db?.$disconnect();
-  rmSync(folder, { recursive: true, force: true });
+  testDatabase?.remove();
 });
 
 test("imports every order with one history row each", async () => {
@@ -38,9 +31,12 @@ test("imports every order with one history row each", async () => {
     expect(order.history).toHaveLength(1);
     expect(order.history[0]).toMatchObject({
       what: `Imported at stage ${order.stage}`,
-      changedOn: "2027-01-11",
       changedBy: "import",
     });
+    // The real time, not the fixed "today".
+    const changedAt = order.history[0].changedAt.getTime();
+    expect(changedAt).toBeGreaterThanOrEqual(testStarted);
+    expect(changedAt).toBeLessThanOrEqual(Date.now());
   }
 });
 
@@ -69,7 +65,7 @@ test("seeding again keeps later changes and history", async () => {
     data: {
       stage: "ISSUED",
       history: {
-        create: { what: "Moved", changedOn: "2027-01-11", changedBy: "test" },
+        create: { what: "Moved", changedBy: "test" },
       },
     },
   });

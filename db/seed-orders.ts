@@ -1,7 +1,6 @@
 import type { PrismaClient } from "../generated/prisma/client";
 import { cleanOrder } from "../lib/import-order";
 import type { ImportedOrder } from "../lib/import-order";
-import { TODAY } from "../lib/today";
 
 /**
  * Adds orders that are not in the database yet. Existing orders are left
@@ -28,7 +27,6 @@ export async function seedOrders(
           history: {
             create: {
               what: `Imported at stage ${order.stage}`,
-              changedOn: TODAY,
               changedBy: "import",
             },
           },
