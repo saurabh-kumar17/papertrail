@@ -10,7 +10,7 @@ export const TARGET_DAYS = {
 export type Service = keyof typeof TARGET_DAYS;
 export type Lateness = "LATE" | "AT_RISK" | "ON_TRACK" | "DELIVERED";
 
-const AT_RISK_DAYS = 2;
+export const AT_RISK_DAYS = 2;
 
 export function dueDate(service: Service, receivedOn: string): string {
   return addWorkingDays(receivedOn, TARGET_DAYS[service]);

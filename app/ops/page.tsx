@@ -25,6 +25,9 @@ export default function OrdersPage({ searchParams }: { searchParams: SearchParam
   return (
     <>
       <h1 className="mb-4 text-2xl font-semibold">Orders</h1>
+      <Link href="/ops/today" className="mb-4 inline-block underline">
+        Today&apos;s top 10
+      </Link>
       <Suspense fallback={<p>Loading orders...</p>}>
         <OrderList searchParams={searchParams} />
       </Suspense>

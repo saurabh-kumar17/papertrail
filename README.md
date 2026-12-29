@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PaperTrail
 
-## Getting Started
+A small app for tracking document orders (police certificates, apostilles and fingerprints): where each order is, when it is due, and which ones to work on first.
 
-First, run the development server:
+Built with Next.js, TypeScript, Prisma, SQLite and Vitest.
 
-```bash
+## Setup
+
+You need Node.js 22.12 or later (22 or 24 recommended). No `.env` file is needed.
+
+```
+npm install
+npm test
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `npm run dev` creates or updates the database (`dev.db`) and adds the sample orders from `data/orders.json`. Orders that already exist are left alone, so restarting never undoes changes or history.
+- `npm test` uses temporary databases and never touches `dev.db`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Pages
 
-## Learn More
+| Page | What it does |
+|---|---|
+| `/ops` | All orders, with labels, filters, and move, hold and unhold buttons. `/` redirects here. |
+| `/ops/today` | The 10 orders to work on first, with a reason for each. On-hold orders are listed separately. |
+| `/ops/<reference>` | One order with its full history, in Indian time. |
+| `/status` | For customers: enter a reference and email to see the service, a plain-language status and the date it last changed. |
 
-To learn more about Next.js, take a look at the following resources:
+## Rules
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The rules are pure functions in `lib/`. The API routes enforce them on the server.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Today** is fixed at 2027-01-11 in `lib/today.ts`. Only history uses the real clock.
+- **Due date:** police certificate 10, apostille 7, fingerprint 3 working days. Working days are Monday to Friday, holidays are ignored, and day 1 is the first working day after the order was received.
+- **Stages:** RECEIVED > DOCS_CHECKED > SUBMITTED > ISSUED > DELIVERED, one step forward at a time.
+- **Hold:** allowed from any stage except DELIVERED, with a reason. Unhold returns to the earlier stage. A hold does not change the due date.
+- **Late:** the due date has passed. **At risk:** due today or in the next 2 working days. Delivered orders are neither.
+- **History:** each change and its history row (what, when, who) are saved in one transaction.
+- **Top 10:** open orders that are not on hold, using the earlier of the due date and the needed-by date as the deadline:
+  1. Deadline is today or in the next 2 working days.
+  2. Deadline has passed.
+  3. Everything else.
 
-## Deploy on Vercel
+  Each group is sorted by earliest deadline, then needed-by date, received date and reference.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Choices for unclear data
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Hold with no reason (PT-1009):** imported as it is and shown as "Not recorded". New holds must have a reason.
+- **Possible duplicates (PT-1007 and PT-1008):** both are kept and labelled. Orders match if they have the same email, service and received date.
+- **Untidy emails (PT-1003):** trimmed and lowercased on import.
+- **Needed-by date earlier than the due date (such as PT-1011):** shown as a separate "Will miss needed-by" label. It does not make an order late or at risk, but it does count in the top 10.
+
+## API routes
+
+All routes are `POST` and take JSON.
+
+| Route | Required fields |
+|---|---|
+| `/api/orders/<reference>/advance` | `staffName`, `expectedStage` |
+| `/api/orders/<reference>/hold` | `staffName`, `reason` |
+| `/api/orders/<reference>/unhold` | `staffName` |
+| `/api/status` | `reference`, `email` |
+
+Responses: `200` success, `400` missing field, `404` not found, `409` refused by a rule.
+
+- `expectedStage` is the stage the sender last saw. If the order has already moved, the request is refused, so a double click cannot skip a stage.
+- `/api/status` returns only the three fields shown on the page, and gives the same error for a wrong reference and a wrong email.
+
+Example of a refused move, in Windows cmd (PT-1005 is already delivered):
+
+```bat
+curl -i -X POST http://localhost:3000/api/orders/PT-1005/hold -H "Content-Type: application/json" -d "{\"staffName\":\"Test\",\"reason\":\"Test hold\"}"
+```
+
+## Known gaps
+
+- **No login.** Anyone who can reach the app can open `/ops` and change orders. The staff name is typed in and not checked.
+- **No limit on status guesses.** References are easy to guess, so someone who knows a customer's email could keep trying numbers on `/status`.
+- **`npm audit` reports 4 high-severity warnings.** They come from packages used by Prisma 7's command-line tool. The suggested `npm audit fix --force` would install Prisma 8, a breaking change, so it has not been applied.
+
+## Part 2 explanation
+
+## New tool
+
+## How I used AI
+
+## Time spent and next steps
