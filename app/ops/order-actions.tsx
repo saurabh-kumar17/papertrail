@@ -4,9 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { nextStage } from "@/lib/stages";
 import type { OrderStage, Stage } from "@/lib/stages";
+import { errorText, input, primaryButton, secondaryButton } from "../styles";
 import { useStaffName } from "./staff-name";
-
-const buttonStyle = "rounded border px-2 py-1 disabled:opacity-50";
 
 type Props = { reference: string; stage: OrderStage; heldFrom: Stage | null };
 
@@ -46,10 +45,10 @@ export function OrderActions({ reference, stage, heldFrom }: Props) {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 xl:flex-nowrap xl:whitespace-nowrap">
         {next && (
           <button
-            className={buttonStyle}
+            className={primaryButton}
             disabled={isSaving}
             onClick={() => send("advance", { expectedStage: stage })}
           >
@@ -58,7 +57,7 @@ export function OrderActions({ reference, stage, heldFrom }: Props) {
         )}
         {next && !showHoldForm && (
           <button
-            className={buttonStyle}
+            className={secondaryButton}
             disabled={isSaving}
             onClick={() => setShowHoldForm(true)}
           >
@@ -66,7 +65,7 @@ export function OrderActions({ reference, stage, heldFrom }: Props) {
           </button>
         )}
         {stage === "ON_HOLD" && (
-          <button className={buttonStyle} disabled={isSaving} onClick={() => send("unhold")}>
+          <button className={secondaryButton} disabled={isSaving} onClick={() => send("unhold")}>
             Unhold{heldFrom && ` (back to ${heldFrom})`}
           </button>
         )}
@@ -86,22 +85,22 @@ export function OrderActions({ reference, stage, heldFrom }: Props) {
             placeholder="Hold reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            className="rounded border px-2 py-1"
+            className={`${input} w-40`}
           />
-          <button className={buttonStyle} disabled={isSaving}>
+          <button className={primaryButton} disabled={isSaving}>
             Save hold
           </button>
-          <button type="button" className={buttonStyle} onClick={() => setShowHoldForm(false)}>
+          <button type="button" className={secondaryButton} onClick={() => setShowHoldForm(false)}>
             Cancel
           </button>
         </form>
       )}
 
       {error && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className={`text-sm ${errorText}`}>
           {error}{" "}
           <button
-            className="underline"
+            className="cursor-pointer underline"
             onClick={() => {
               setError("");
               router.refresh();

@@ -8,6 +8,7 @@ import { formatIndianTime } from "@/lib/format-time";
 import { addLabels } from "@/lib/order-view";
 import { holdReasonText } from "@/lib/stages";
 import { TODAY } from "@/lib/today";
+import { card, cardTitle, link, pageTitle } from "../../styles";
 import { Labels } from "../labels";
 import { OrderActions } from "../order-actions";
 
@@ -18,7 +19,7 @@ type Params = Promise<{ reference: string }>;
 export default function OrderPage({ params }: { params: Params }) {
   return (
     <>
-      <Link href="/ops" className="underline">
+      <Link href="/ops" className={`text-sm ${link}`}>
         Back to orders
       </Link>
       <Suspense fallback={<p>Loading order...</p>}>
@@ -55,43 +56,49 @@ async function OrderDetails({ params }: { params: Params }) {
 
   return (
     <>
-      <h1 className="my-4 text-2xl font-semibold">{order.reference}</h1>
-      <Labels labels={order.labels} />
+      <div className="mt-2 mb-4 flex flex-wrap items-center gap-3">
+        <h1 className={pageTitle}>{order.reference}</h1>
+        <Labels labels={order.labels} />
+      </div>
 
-      <dl className="my-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-        {details.map(([name, value]) => (
-          <div key={name} className="contents">
-            <dt className="font-semibold">{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <OrderActions
-        reference={order.reference}
-        stage={order.stage}
-        heldFrom={order.heldFrom}
-      />
-
-      <h2 className="mt-8 mb-2 text-xl font-semibold">History (newest first)</h2>
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="border-b">
-            <th scope="col" className="p-2">When</th>
-            <th scope="col" className="p-2">What</th>
-            <th scope="col" className="p-2">Who</th>
-          </tr>
-        </thead>
-        <tbody>
-          {history.map((entry) => (
-            <tr key={entry.id} className="border-b">
-              <td className="p-2">{formatIndianTime(entry.changedAt)}</td>
-              <td className="p-2">{entry.what}</td>
-              <td className="p-2">{entry.changedBy}</td>
-            </tr>
+      <section className={`p-4 sm:p-6 ${card}`}>
+        <dl className="mb-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+          {details.map(([name, value]) => (
+            <div key={name} className="contents">
+              <dt className="text-muted">{name}</dt>
+              <dd className="min-w-0 break-words">{value}</dd>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </dl>
+
+        <OrderActions
+          reference={order.reference}
+          stage={order.stage}
+          heldFrom={order.heldFrom}
+        />
+      </section>
+
+      <section className={`mt-6 overflow-x-auto ${card}`}>
+        <h2 className={`p-4 ${cardTitle}`}>History (newest first)</h2>
+        <table className="w-full text-left text-sm">
+          <thead className="bg-shade text-muted">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-medium">When</th>
+              <th scope="col" className="px-4 py-3 font-medium">What</th>
+              <th scope="col" className="px-4 py-3 font-medium">Who</th>
+            </tr>
+          </thead>
+          <tbody>
+            {history.map((entry) => (
+              <tr key={entry.id} className="border-t border-line align-top transition-colors hover:bg-shade">
+                <td className="px-4 py-3">{formatIndianTime(entry.changedAt)}</td>
+                <td className="px-4 py-3">{entry.what}</td>
+                <td className="px-4 py-3">{entry.changedBy}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </>
   );
 }

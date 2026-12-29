@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import type { CustomerStatus } from "@/lib/customer-status";
+import { cardTitle, errorText, input, primaryButton } from "../styles";
+import { ProgressTracker } from "./progress-tracker";
 
-const inputStyle = "mt-1 block w-full rounded border px-2 py-1";
+const inputStyle = `mt-1 block w-full ${input}`;
 
-export function StatusForm() {
+export function StatusForm({ stepDescriptions }: { stepDescriptions: string[] }) {
   const [status, setStatus] = useState<CustomerStatus | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -48,22 +50,23 @@ export function StatusForm() {
           Email
           <input name="email" type="email" required className={inputStyle} />
         </label>
-        <button disabled={isLoading} className="rounded border px-3 py-1 disabled:opacity-50">
+        <button disabled={isLoading} className={`w-full ${primaryButton}`}>
           {isLoading ? "Checking..." : "Check status"}
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="mt-6 text-red-700 dark:text-red-400">
+        <p role="alert" className={`mt-6 ${errorText}`}>
           {error}
         </p>
       )}
 
       {status && (
-        <section aria-live="polite" className="mt-6 rounded border p-4">
-          <h2 className="font-semibold">{status.service}</h2>
+        <section aria-live="polite" className="mt-6 rounded-xl border border-line bg-shade p-5">
+          <h2 className={cardTitle}>{status.service}</h2>
           <p className="my-2">{status.description}</p>
-          <p className="text-sm">Last updated: {status.lastChanged}</p>
+          <p className="text-sm text-muted">Last updated: {status.lastChanged}</p>
+          <ProgressTracker currentStep={stepDescriptions.indexOf(status.description)} />
         </section>
       )}
     </>

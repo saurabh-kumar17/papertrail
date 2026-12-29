@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
+/* All the colours in one place. Dark versions are further down. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light dark;
+  --background: #fbf7f0;
+  --foreground: #262320;
+  --card: #ffffff;
+  --shade: #f8f3ea;
+  --line: #e8e0d3;
+  --control: #8a8172;
+  --muted: #625b50;
+  --link: #115e59;
+  --header: #cfe7e2;
+  --header-text: #134e4a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1d1a17;
+    --foreground: #f1ece4;
+    --card: #282420;
+    --shade: #322d28;
+    --line: #443e37;
+    --control: #8d8578;
+    --muted: #beb6a9;
+    --link: #83d5c9;
+    --header: #203f3b;
+    --header-text: #d3ede8;
   }
+}
+
+/* Makes the colours usable as Tailwind classes, e.g. bg-card, text-muted. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-shade: var(--shade);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-header: var(--header);
+  --color-header-text: var(--header-text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
