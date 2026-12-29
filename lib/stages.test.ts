@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hold, moveTo, STAGES, unhold } from "./stages";
+import { hold, holdReasonText, moveTo, STAGES, unhold } from "./stages";
 import type { Stage, StageState } from "./stages";
 
 function at(stage: Stage): StageState {
@@ -65,5 +65,19 @@ describe("unhold", () => {
 
   test("refuses when heldFrom is missing", () => {
     expect(unhold({ ...held, heldFrom: null }).ok).toBe(false);
+  });
+});
+
+describe("a hold imported without a reason", () => {
+  const imported: StageState = { ...held, holdReason: null };
+
+  test("shows Not recorded", () => {
+    expect(holdReasonText(imported)).toBe("Not recorded");
+    expect(holdReasonText(held)).toBe("Missing form");
+    expect(holdReasonText(at("RECEIVED"))).toBeNull();
+  });
+
+  test("can still be taken off hold", () => {
+    expect(unhold(imported)).toEqual({ ok: true, state: at("SUBMITTED") });
   });
 });

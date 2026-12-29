@@ -10,6 +10,11 @@ function parseDate(date: string): Date {
   return parsed;
 }
 
+/** Throws if the text is not a real YYYY-MM-DD date. */
+export function assertDate(date: string): void {
+  parseDate(date);
+}
+
 function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }

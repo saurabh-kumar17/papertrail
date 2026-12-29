@@ -65,3 +65,9 @@ export function unhold(current: StageState): MoveResult {
     state: { stage: current.heldFrom, heldFrom: null, holdReason: null },
   };
 }
+
+/** Text to show for a hold, or null if the order is not on hold. */
+export function holdReasonText(current: StageState): string | null {
+  if (current.stage !== "ON_HOLD") return null;
+  return current.holdReason ?? "Not recorded";
+}

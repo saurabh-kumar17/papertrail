@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Service {
+  POLICE_CERT
+  APOSTILLE
+  FINGERPRINT
+}
+
+// The normal path an order follows.
+enum Stage {
+  RECEIVED
+  DOCS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+}
+
+// Where an order is right now: a normal stage, or on hold.
+enum OrderStage {
+  RECEIVED
+  DOCS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+  ON_HOLD
+}
+
+// All dates are "YYYY-MM-DD" strings, so a timezone can never shift them.
+model Order {
+  id           Int            @id @default(autoincrement())
+  reference    String         @unique
+  customerName String
+  email        String
+  service      Service
+  receivedOn   String
+  stage        OrderStage
+  stageSince   String
+  neededBy     String?
+  heldFrom     Stage?
+  holdReason   String? // null on hold means "Not recorded" (old imported data)
+  history      HistoryEntry[]
+}
+
+// One row per change: what, when, who.
+model HistoryEntry {
+  id        Int    @id @default(autoincrement())
+  order     Order  @relation(fields: [orderId], references: [id])
+  orderId   Int
+  what      String
+  changedOn String
+  changedBy String
+
+  @@index([orderId])
+}
