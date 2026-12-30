@@ -96,6 +96,14 @@ Each pick shows a reason, so the operations lead can disagree with it.
 ## New tool
 I used Prisma for the first time, with SQLite. One thing that confused me was that Prisma Studio rejected my database address, `file:./dev.db`, although the app was set up to use it. I checked the data with a read-only query instead.
 
+## How I used AI
+
+I used Claude as a supporting tool throughout the development process. It helped me brainstorm the implementation approach, think through edge cases, and refine parts of the README. Claude Code also assisted with writing and testing some of the code.
+
+However, I was involved in the development process by defining the requirements, reviewing the suggested implementations, making decisions about the application logic (such as using API routes and retaining potentially duplicate orders), and testing the behaviour of the application.
+
+I also made changes based on my own review. For example, I noticed that the initial version used a fixed date for recording history, which caused every change to display 11 January 2027. I corrected this so that the application now records the actual date and time of each change.
+
 ## Time spent and next steps
 I spent about 6 hours. The app has no login, so anyone who knows the address can open `/ops`. The status page does not limit repeated guesses, public holidays are ignored, and `npm audit` reports 4 high-severity warnings.
 
