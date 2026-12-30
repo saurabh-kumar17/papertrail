@@ -95,6 +95,7 @@ Each pick shows a reason, so the operations lead can disagree with it.
 
 ## New tool
 I used Prisma for the first time, with SQLite. One thing that confused me was that Prisma Studio rejected my database address, `file:./dev.db`, although the app was set up to use it. I checked the data with a read-only query instead.
+I built my understanding of the schema and implementation by going through the generated code, understanding how different parts worked, and using Claude to clarify concepts whenever needed. I also reviewed the logic, tested the functionality, and made changes where I found issues or felt the implementation could be improved.
 
 ## How I used AI
 
