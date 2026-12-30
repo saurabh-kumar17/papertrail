@@ -81,9 +81,22 @@ curl -i -X POST http://localhost:3000/api/orders/PT-1005/hold -H "Content-Type: 
 - **`npm audit` reports 4 high-severity warnings.** They come from packages used by Prisma 7's command-line tool. The suggested `npm audit fix --force` would install Prisma 8, a breaking change, so it has not been applied.
 
 ## Part 2 explanation
+The page suggests up to 10 open orders, leaving out delivered and on-hold ones (held orders are listed separately). An order's deadline is the earlier of its due date and the customer's needed-by date. Orders are ranked in three groups:
+
+1. Deadline today or within 2 working days, because they can still be saved.
+2. Deadline already passed, oldest first.
+3. Everything else, earliest deadline first.
+
+Each pick shows a reason, so the operations lead can disagree with it.
+
+**Where it picks badly:** a submitted order may only be waiting on an outside authority. It can take one of the 10 places although the team can do nothing, while an order they could move is left out.
+
+**What I would ask first:** Which stages can your team actually speed up? Is missing a customer's needed-by date worse than missing our target? Do all orders take the same effort?
 
 ## New tool
-
-## How I used AI
+I used Prisma for the first time, with SQLite. One thing that confused me was that Prisma Studio rejected my database address, `file:./dev.db`, although the app was set up to use it. I checked the data with a read-only query instead.
 
 ## Time spent and next steps
+I spent about 6 hours. The app has no login, so anyone who knows the address can open `/ops`. The status page does not limit repeated guesses, public holidays are ignored, and `npm audit` reports 4 high-severity warnings.
+
+Next, I would add staff login, limit status page attempts, and let the top 10 skip orders that are waiting on someone else.
